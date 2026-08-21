@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalKZ 个人 Profile 与 Rank/EXP 统计</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-header-card {
+            background: linear-gradient(135deg, #181b24, #272c3d);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-box {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #2f3640;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 2px solid var(--accent-primary);
+            overflow: hidden;
+        }
+
+        .user-info { flex: 1; min-width: 200px; }
+        .user-name { font-size: 1.6rem; font-weight: 800; color: #fff; }
+        .user-rank-badge { font-size: 0.9rem; color: #ffa502; font-weight: 700; margin-top: 4px; }
+
+        .exp-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .level-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 20px;
+            background: #12141d;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e90ff, #2ed573);
+            width: 0%;
+            transition: width 0.8s ease-in-out;
+            border-radius: 10px;
+        }
+
+        .exp-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .exp-detail-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .exp-num { font-size: 1.2rem; font-weight: 800; color: #2ed573; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>👤 个人 Profile 与 EXP 仪表盘</h1>
+            <p>实时查询 Global 排名 Rank、当前阶段与下一等级所需 EXP 统计</p>
+        </div>
+        <div class="header-actions">
+            <button class="secondary" onclick="window.location.href='index.html'">⬅️ 返回地图看板</button>
+            <button class="btn-primary-blue" onclick="window.location.href='lj.html'">🚀 跳远统计</button>
+            <button class="secondary" onclick="window.location.href='ban.html'" style="border-color:#ff4757; color:#ff6b6b;">🚫 Ban 查询</button>
+        </div>
+    </header>
+
+    <!-- 🔍 输入 Steam ID64 查询 Profile -->
+    <div class="panel">
+        <div class="panel-title">🔑 绑定 / 查询 Steam 账号</div>
+        <div class="sync-box">
+            <input type="text" id="profile-steam-id" placeholder="输入 17 位 Steam ID64 (例如 76561198000000000)">
+            <button id="btn-load-profile" class="btn-primary-blue" onclick="loadUserProfile()">📊 加载 Profile 与 EXP 详情</button>
+        </div>
+    </div>
+
+    <!-- 👤 个人基本信息卡 -->
+    <div class="profile-header-card" id="profile-header" style="display: none;">
+        <div class="avatar-box" id="p-avatar-box">
+            <img id="p-avatar-img" src="" alt="Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:none;">
+            <span id="p-avatar-fallback" style="font-size:2.5rem;">🏆</span>
+        </div>
+        <div class="user-info">
+            <div class="user-name" id="p-name">玩家名称</div>
+            <div class="user-rank-badge" id="p-rank">全服 Rank: #-- | 总积分 Points: --</div>
+        </div>
+    </div>
+
+    <!-- 📈 EXP 进度条与计算中心 -->
+    <div class="exp-container" id="exp-box" style="display: none;">
+        <div class="level-title-row">
+            <span id="current-stage-title" style="color:#1e90ff; font-size:1.1rem;">当前段位：新手小跳 (Tier 1)</span>
+            <span id="next-stage-title" style="color:var(--text-secondary);">下一段位：进阶老手</span>
+        </div>
+
+        <div class="bar-bg">
+            <div class="bar-fill" id="exp-bar-fill"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.85rem; color:var(--text-secondary);">
+            <span id="exp-current-text">当前 EXP: 0</span>
+            <span id="exp-target-text">目标 EXP: 0</span>
+        </div>
+
+        <!-- 详细数据明细 -->
+        <div class="exp-detail-grid">
+            <div class="exp-detail-card">
+                <div style="font-size:0.85rem; color:var(--text-secondary);">本阶段区间总所需 EXP</div>
+                <div class="exp-num" id="exp-stage-total" style="color:#ffa502;">0 PTS</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">当前等级全过程共需经验值</div>
+            </div>
+            <div class="exp-detail-card">
+                <div style="font-size:0.85rem; color:var(--text-secondary);">升级到下一阶段还需 EXP</div>
+                <div class="exp-num" id="exp-needed">0 PTS</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">打通更多地图即可补满</div>
+            </div>
+            <div class="exp-detail-card">
+                <div style="font-size:0.85rem; color:var(--text-secondary);">升级进度百分比</div>
+                <div class="exp-num" id="exp-pct" style="color:#1e90ff;">0%</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">阶段完成率</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ⚔️ 近期通关动态（独立容器） -->
+    <div class="exp-container" id="recent-activity-box" style="display: none;">
+        <div class="level-title-row">
+            <span style="color:#2ed573; font-size:1.1rem;">⚔️ 近期通关动态 (Recent PB Activity)</span>
+            <span style="color:var(--text-secondary); font-size:0.85rem;">最近 5 首通关地图</span>
+        </div>
+
+        <div id="recent-activity-list" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+            <!-- 动态渲染近期纪录 -->
+        </div>
+    </div>
+
+    <script src="profile.js"></script>
+</body>
+</html>

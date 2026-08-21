@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalKZ 封禁名单查询</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .ban-table-container { overflow-x: auto; margin-top: 16px; }
+        .ban-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        .ban-table th, .ban-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); }
+        .ban-table th { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); font-weight: 700; }
+        .ban-table tr:hover { background: rgba(255, 255, 255, 0.02); }
+        .player-name { font-weight: 700; color: #fff; }
+        .ban-reason { color: #ff6b6b; font-weight: 600; }
+        .steam-id { font-family: monospace; color: var(--text-secondary); font-size: 0.85rem; }
+        .ban-expired { color: #2ed573; }
+        .ban-permanent { color: #ff4757; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>🚫 GlobalKZ 封禁 (Global Ban) 查询中心</h1>
+            <p>实时检索 Global 官方封禁记录，可精准查询个人或他人封禁状态</p>
+        </div>
+        <div class="header-actions">
+			<button class="btn-primary-blue" onclick="window.location.href='profile.html'">👤 个人 Profile / EXP</button>
+            <button class="secondary" onclick="window.location.href='index.html'">⬅️ 返回地图看板</button>
+            <button class="btn-primary-blue" onclick="window.location.href='lj.html'">🚀 跳远统计</button>
+        </div>
+    </header>
+
+    <!-- 💡 快速查询个人/他人状态 -->
+    <div class="panel">
+        <div class="panel-title">🔍 精准查询玩家封禁状态</div>
+        <div class="sync-box">
+            <input type="text" id="ban-search-input" placeholder="输入玩家昵称 / 17位 Steam ID64">
+            <button id="btn-search-ban" onclick="searchPlayerBan()">🔍 立即查询状态</button>
+        </div>
+        <div id="search-result-box" style="margin-top: 12px;"></div>
+    </div>
+
+    <!-- 📊 全局 Ban 名单与筛选 -->
+    <div class="panel">
+        <div class="panel-title">📜 全局封禁记录列表 (最新)</div>
+        <div class="filter-grid" style="margin-bottom: 16px;">
+            <input type="text" id="table-filter-input" placeholder="🔍 在当前列表中二次过滤..." oninput="filterTable()">
+            <select id="filter-ban-type" onchange="filterTable()">
+                <option value="ALL">全部封禁类型</option>
+                <option value="PERMANENT">仅显示永久封禁</option>
+                <option value="EXPIRED">仅显示已解封/解禁</option>
+            </select>
+        </div>
+
+        <div class="ban-table-container">
+            <table class="ban-table">
+                <thead>
+                    <tr>
+                        <th>玩家</th>
+                        <th>Steam ID64</th>
+                        <th>封禁原因</th>
+                        <th>解封时间 / 状态</th>
+                        <th>封禁时间</th>
+                    </tr>
+                </thead>
+                <tbody id="ban-table-body">
+                    <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--text-secondary);">正在加载 Global 封禁数据...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="ban.js"></script>
+</body>
+</html>
