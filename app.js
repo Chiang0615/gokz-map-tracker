@@ -40,7 +40,19 @@ function formatDate(isoString) {
     return `${year}-${month}-${day}`;
 }
 
-// 🌐 1. 拉取 Global 全量官方地图（默认标记为 isValidated: true）
+// 🎬 快捷视频搜索导航工具函数
+function openVideoSearch(mapName, platform) {
+    const query = encodeURIComponent(`GOKZ ${mapName}`);
+    let url = '';
+    if (platform === 'bilibili') {
+        url = `https://search.bilibili.com/all?keyword=${query}`;
+    } else if (platform === 'youtube') {
+        url = `https://www.youtube.com/results?search_query=${query}`;
+    }
+    if (url) window.open(url, '_blank');
+}
+
+// 🌐 1. 拉取 Global 全量官方地图
 async function fetchAllGlobalMaps() {
     const btn = document.getElementById('btn-sync-maps');
     btn.disabled = true;
@@ -198,7 +210,7 @@ function updateQuickStatus(id, newStatus) {
     }
 }
 
-// 🪟 打开地图详情弹窗
+// 🪟 打开地图详情弹窗（包含视频攻略搜索入口）
 function openMapModal(mapId) {
     const map = mapRecords.find(m => m.id === mapId);
     if (!map) return;
@@ -214,6 +226,19 @@ function openMapModal(mapId) {
         </div>
         <img src="${imgUrl}" alt="${map.name}" class="modal-img" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x160/181b24/909bb0?text=No+Image';">
         
+        <!-- 📺 攻略与 WR 参考视频搜索 -->
+        <div style="margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.05); borderRadius: 8px; textAlign: center;">
+            <div style="font-size:0.85rem; color:#aaa; margin-bottom:8px;">🎬 快捷查看通关攻略 / WR 演示视频</div>
+            <div style="display:flex; gap:10px; justify-content:center;">
+                <button onclick="openVideoSearch('${map.name}', 'bilibili')" style="background:#00a1d6; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:bold;">
+                    📺 Bilibili 搜索
+                </button>
+                <button onclick="openVideoSearch('${map.name}', 'youtube')" style="background:#ff0000; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:bold;">
+                    ▶️ YouTube 搜索
+                </button>
+            </div>
+        </div>
+
         <div class="modal-record-card pro">
             <div class="modal-record-title">⚡ PRO 最佳成绩</div>
             <div class="modal-record-time">${map.proPb || '尚未通关'}</div>
@@ -240,19 +265,16 @@ function openMapModal(mapId) {
     modal.style.display = 'flex';
 }
 
-// ❌ 关闭弹窗
 function closeMapModal() {
     const modal = document.getElementById('map-modal');
     if (modal) modal.style.display = 'none';
 }
 
-// 🖱️ 点击遮罩背景关闭弹窗
 window.addEventListener('click', function (event) {
     const modal = document.getElementById('map-modal');
     if (event.target === modal) closeMapModal();
 });
 
-// ⌨️ 按 Esc 键关闭弹窗
 window.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' || event.key === 'Esc') closeMapModal();
 });
@@ -333,7 +355,6 @@ function render() {
         } else if (statusFilter === 'COMPLETED') {
             matchStatus = (map.status !== 'NONE');
         } else if (statusFilter === 'HAS_POINTS') {
-            // 已通关且拿到了分数 > 0，或者未通关但属于官方认证有分数的地图
             const hasScored = (map.proPoints && map.proPoints > 0) || (map.kztPoints && map.kztPoints > 0);
             const isUncompletedValidated = (map.status === 'NONE' || map.status === 'PRO' || map.status === 'KZT') && (map.isValidated !== false);
             matchStatus = hasScored || isUncompletedValidated;
@@ -396,7 +417,18 @@ function render() {
                         <span class="record-time">${map.kztPb || '未打通'}</span>
                     </div>
                 </div>
+
+                <!-- 🎬 卡片底部快捷视频搜索按钮 -->
+                <div style="display: flex; gap: 6px; margin-top: 10px;">
+                    <button onclick="openVideoSearch('${map.name}', 'bilibili')" style="flex: 1; background: rgba(0, 161, 214, 0.15); color: #00a1d6; border: 1px solid rgba(0, 161, 214, 0.3); padding: 4px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; transition: all 0.2s;">
+                        📺 哔哩攻略
+                    </button>
+                    <button onclick="openVideoSearch('${map.name}', 'youtube')" style="flex: 1; background: rgba(255, 0, 0, 0.15); color: #ff4d4d; border: 1px solid rgba(255, 0, 0, 0.3); padding: 4px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: bold; transition: all 0.2s;">
+                        ▶️ YT 演示
+                    </button>
+                </div>
             </div>
+
             <div style="margin-top:14px;">
                 <span class="status-tag ${map.status}">${statusText}</span>
                 <div class="card-bottom" style="margin-top:10px;">
